@@ -1,5 +1,5 @@
 # Макет пользовательского интерфейса
-![](https://raw.githubusercontent.com/moevm/nosql2h21-covid-mongo/pictures_for_wiki/sql-like.png)
+![](https://raw.githubusercontent.com/moevm/nosql2h21-covid-mongo/pictures_for_wiki/model.png)
 # Сценарии использования
 ## Сценарий использования "Выгрузка данных"
 ### Действующее лицо:
