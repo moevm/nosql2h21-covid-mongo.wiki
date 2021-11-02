@@ -58,9 +58,9 @@ NoSQL содержит 3 коллекции:
 ## Оценка объема одного документа для каждой из коллекций
 ### Country коллекция
 -  _id: ObjectId, 8 байт
--  iso_code: String, let max length iso_code equals to 8, 8 байт
--  continent: String, let max lengh iso_code equals to 30, 30 байт
--  location: String, let max lengh iso_code equals to 30, 30 байт
+-  iso_code: String, пусть максимальная длина iso_code равна 8, то 8 байт
+-  continent: String, пусть максимальная длина iso_code равна 30, то 30 байт
+-  location: String, пусть максимальная длина iso_code равна 30, то 30 байт
 -  population: Integer, 8 байт
 -  population_density: Double, 8 байт
 -  median_age: Double, 8 байт
@@ -105,7 +105,7 @@ __Итого. Для одного документа коллекции vaccinat
 Описания полей приведены ниже
 
 ***
-Объем данных, требуемый для хранения Nco стран и Nca заболеваний и Nv вакцинаций 
+Объем данных, требуемый для хранения Nco стран, Nca заболеваний и Nv вакцинаций 
 
 V(Nco, Nca, Nv) = Nco * Vco + Nca * Vca + Nv * Vv
 
@@ -349,7 +349,8 @@ db.cases.aggregate([{
 -  median_age: Double, 8 байт
 -  aged_65_older: Double, 8 байт
 -  aged_70_older: Double, 8 байт
-__Summary:__ Vco = 8 + 30 + 30 + 8 + 8 + 8 + 8 + 8 = 110 байт
+
+__Summary:__ Vco = 8 + 30 + 30 + 8 + 8 + 8 + 8 + 8 = 108 байт
 
 ### Cases таблица:
 -  iso_code: VarChar(8), 8 байт
@@ -360,6 +361,7 @@ __Summary:__ Vco = 8 + 30 + 30 + 8 + 8 + 8 + 8 + 8 = 110 байт
 -  total_cases_per_million: Double, 8 байт
 -  new_cases_per_million: Double, 8 байт
 -  new_cases_smoothed_per_million: Double, 8 байт
+
 __Summary:__ Vca = 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 = 64 байт
 
 ### Vaccinations таблица:
@@ -373,7 +375,8 @@ __Summary:__ Vca = 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 = 64 байт
 -  people_vaccinated_per_hundred: Double, 8 байт
 -  people_fully_vaccinated_per_hundred: Double, 8 байт
 -  new_vaccinations_smoothed_per_million: Double,  8 байт
-__Summary:__ Vv = 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 = 40 байт
+
+__Summary:__ Vv = 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 = 80 байт
 
 
 ***
@@ -383,21 +386,21 @@ V(Nco, Nca, Nv) = Nco * Vco + Nca * Vca + Nv * Vv
 
 Каждый день добавляется по 1 записи каждой. В предположении, на одну страну нужно ~1000 записей (на 3 года), то `Nv = Nca = 1000 * Nco`
 
-V(Nco) = Nco * Vco + 1000 * Nco * Vca + 1000 * Nco * Vv = Nco * (110 + 1000 * 64 + 1000 * 40) = 104110 * Nco
+V(Nco) = Nco * Vco + 1000 * Nco * Vca + 1000 * Nco * Vv = Nco * (108 + 1000 * 64 + 1000 * 80) = 144108 * Nco
 
 Пусть Nco равен 20, тогда
 
-V(20) = 20 * 104110 = 2082200 байт = 2 Мб
+V(20) = 20 * 144108 = 2882160 байт = 2.8 Мб
 
 ***
 ## Расчёт чистого объема данных:
-Объем данных, необходимых для таблицы country не будет изменён. Vco (pure) = 110 байт
+Объем данных, необходимых для таблицы country не будет изменён. Vco (pure) = 108 байт
 
 Объем данных, необходимых для таблицы cases не должен учитывать объём поля `iso_code`. Другими словами Vca (pure) = 56 байт
 
-Объем данных, необходимых для таблицы vaccinations не должен учитывать объём поля `iso_code`. Другими словами Vv (pure) = 32 байт
+Объем данных, необходимых для таблицы vaccinations не должен учитывать объём поля `iso_code`. Другими словами Vv (pure) = 72 байт
 
-`V_pure / V = (V_co [pure] + Vca [pure] + Vv [pure]) / (V_co + Vca + Vv) = (110 + 56 + 32) / (110 + 64 + 40) = 0.92`
+`V_pure / V = (V_co [pure] + Vca [pure] + Vv [pure]) / (V_co + Vca + Vv) = (108 + 56 + 72) / (108 + 64 + 80) = 0.94`
 
 ***
 
@@ -452,11 +455,11 @@ ON Country.iso_code=T.iso_code
 # Сравнение реляционной и нереляционной БД
 - Избыточность модели
     1) Для нереляционной БД - 0.94
-    2) Для реляционной БД - 0.92
+    2) Для реляционной БД - 0.94
 
 - Объем данных
     1) Для нереляционной БД - 3202320 Б = 3 МБ
-    2) Для реляционной БД - 2082200 Б = 2 МБ
+    2) Для реляционной БД - 2882160 Б = 2.8 МБ
 
 - Сложность запросов
     - Поиск максимального количество заболевших в день за определенный период
