@@ -1,8 +1,9 @@
 # NoSQL база данных:
 
-NoSQL содержит 2 коллекции:
+NoSQL содержит 3 коллекции:
 - Country коллекцию
-- Date observations коллекцию
+- Cases коллекцию
+- Vaccinations коллекцию
 
 ## Country коллекция
 
@@ -20,31 +21,37 @@ NoSQL содержит 2 коллекции:
 }
 ```
 
-## Date observations коллекция
+## Cases коллекция
 
 ```
 {
   _id: ObjectId,
   date: DateTime,
   iso_code: String,
-  disease: {
-    total_cases: Integer,
-    new_cases: Integer,
-    new_cases_smoothed: Double,
-    total_cases_per_million: Double,
-    new_cases_per_million: Double,
-    new_cases_smoothed_per_million: Double
-  },
-  vaccination: {
-    people_vaccinated: Integer,
-    people_fully_vaccinated: Integer,
-    new_vaccinations: Integer,
-    new_vaccinations_smoothed: Double,
-    total_vaccinations_per_hundred: Double,
-    people_vaccinated_per_hundred: Double,
-    people_fully_vaccinated_per_hundred: Double,
-    new_vaccinations_smoothed_per_million: Double
-  }
+  total_cases: Integer,
+  new_cases: Integer,
+  new_cases_smoothed: Double,
+  total_cases_per_million: Double,
+  new_cases_per_million: Double,
+  new_cases_smoothed_per_million: Double
+}
+```
+
+## Vaccinations коллекция
+
+```
+{
+  _id: ObjectId,
+  date: DateTime,
+  iso_code: String,
+  people_vaccinated: Integer,
+  people_fully_vaccinated: Integer,
+  new_vaccinations: Integer,
+  new_vaccinations_smoothed: Double,
+  total_vaccinations_per_hundred: Double,
+  people_vaccinated_per_hundred: Double,
+  people_fully_vaccinated_per_hundred: Double,
+  new_vaccinations_smoothed_per_million: Double
 }
 ```
 
@@ -60,52 +67,66 @@ NoSQL содержит 2 коллекции:
 -  aged_65_older: Double, 8 байт
 -  aged_70_older: Double, 8 байт
 
-__Итого. Для одного документа коллекции country нужно:__ Vc = 8 + 8 + 30 + 30 + 8 + 8 + 8 + 8 + 8 = 116 байт
+__Итого. Для одного документа коллекции country нужно:__ Vco = 8 + 8 + 30 + 30 + 8 + 8 + 8 + 8 + 8 = 116 байт
 
 
-### Date observations коллекция
+### Cases коллекция
 -  _id: ObjectId, 8 байт
 -  date: DateTime, 8 байт
 -  iso_code: String, пусть максимальная длина iso_code равна 8, то 8 байт
--  disease:
-    -    total_cases: Integer, 8 байт
-    -    new_cases: Integer, 8 байт
-    -    new_cases_smoothed: Double, 8 байт
-    -    total_cases_per_million: Double, 8 байт
-    -    new_cases_per_million: Double, 8 байт
-    -    new_cases_smoothed_per_million: Double, 8 байт
--  vaccination:
-    -    people_vaccinated: Integer, 8 байт
-    -    people_fully_vaccinated: Integer, 8 байт
-    -    new_vaccinations: Integer, 8 байт
-    -    new_vaccinations_smoothed: Double, 8 байт
-    -    total_vaccinations_per_hundred: Double, 8 байт
-    -    people_vaccinated_per_hundred: Double, 8 байт
-    -    people_fully_vaccinated_per_hundred: Double, 8 байт
-    -    new_vaccinations_smoothed_per_million: Double,  8 байт
+-  new_cases: Integer, 8 байт
+-  total_cases: Integer, 8 байт
+-  new_cases_smoothed: Double, 8 байт
+-  total_cases_per_million: Double, 8 байт
+-  new_cases_per_million: Double, 8 байт
+-  new_cases_smoothed_per_million: Double, 8 байт
 
-__Итого. Для одного документа коллекции date observation нужно:__ Vdo = 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 = 114 байт
+
+__Итого. Для одного документа коллекции cases нужно:__ Vca = 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 = 72 байт
+
+
+### Vaccinations коллекция
+-  _id: ObjectId, 8 байт
+-  date: DateTime, 8 байт
+-  iso_code: String, пусть максимальная длина iso_code равна 8, то 8 байт
+-  people_vaccinated: Integer, 8 байт
+-  people_fully_vaccinated: Integer, 8 байт
+-  new_vaccinations: Integer, 8 байт
+-  new_vaccinations_smoothed: Double, 8 байт
+-  total_vaccinations_per_hundred: Double, 8 байт
+-  people_vaccinated_per_hundred: Double, 8 байт
+-  people_fully_vaccinated_per_hundred: Double, 8 байт
+-  new_vaccinations_smoothed_per_million: Double,  8 байт
+
+__Итого. Для одного документа коллекции vaccinations нужно:__ Vv = 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 = 88 байт
 
 ***
 
 Описания полей приведены ниже
 
 ***
-Объем данных, требуемый для хранения Nc стран и Ndo 
-The amount of data required to store Nc countries, Ndo наблюдений:
-V(Nc, Ndo) = Nc * Vc + Ndo * Vdo
+Объем данных, требуемый для хранения Nco стран и Nca заболеваний и Nv вакцинаций 
 
-Пусть Nc равен 20, Ndo равен 1000, тогда
-V(Nc, Ndo) = 20 * 116 + 1000 * 114 = 116320 байт = 113 КБ
+V(Nco, Nca, Nv) = Nco * Vco + Nca * Vca + Nv * Vv
+
+Каждый день добавляется по 1 записи каждой. В предположении, на одну страну нужно ~1000 записей (на 3 года), то `Nv = Nca = 1000 * Nco`
+
+V(Nco) = Nco * Vco + 1000 * Nco * Vca + 1000 * Nco * Vv = Nco * (116 + 1000 * 72 + 1000 * 88) = 160116 * Nco
+
+Пусть Nco равен 20, тогда
+
+V(20) = 20 * 160116 = 3202320 байт = 3 Мб
 
 ***
 
 ## Расчёт чистого объема данных:
-Объем данных, необходимых для country коллекции не будет изменён. Vc (pure) = 116 байт
+Объем данных, необходимых для country коллекции не будет изменён. Vco (pure) = 116 байт
 
-Объем данных, необходимых для date observation коллекции не должен учитывать объём поля `iso_code`. Другими словами Vdo (pure) = 106 байт
+Объем данных, необходимых для cases коллекции не должен учитывать объём поля `iso_code`. Другими словами Vca (pure) = 64 байт
 
-`V_pure / V = (V_c [pure] + Vdo [pure]) / (Vc + Vdo) = (116 + 106) / (116 + 114) = 0.96`
+Объем данных, необходимых для vaccinations коллекции не должен учитывать объём поля `iso_code`. Другими словами Vv (pure) = 80 байт
+
+`V_pure / V = (Vco [pure] + Vca [pure] + Vv [pure]) / (Vco + Vca + Vv) = (116 + 64 + 80) / (116 + 72 + 88) = 0.94`
 
 ***
 
@@ -114,7 +135,7 @@ V(Nc, Ndo) = 20 * 116 + 1000 * 114 = 116320 байт = 113 КБ
 
 _Используется одна коллекция_
 ```
-db.observations.aggregate([{
+db.cases.aggregate([{
     $match: {
         iso_code: {
             $in: ['RU', 'USA']
@@ -127,9 +148,9 @@ db.observations.aggregate([{
 }, {
     $group: {
         _id: "$iso_code",
-        max_disease_new_cases: {$max: "$disease.new_cases"},
-        min_disease_new_cases: {$min: "$disease.new_cases"},
-        avg_disease_new_cases: {$avg: "$disease.new_cases"},
+        max_disease_new_cases: {$max: "$new_cases"},
+        min_disease_new_cases: {$min: "$new_cases"},
+        avg_disease_new_cases: {$avg: "$new_cases"},
     }
 }, {
     $project: {
@@ -145,7 +166,7 @@ db.observations.aggregate([{
 
 _Используется одна коллекция_
 ```
-db.observations.aggregate([{
+db.vaccinations.aggregate([{
     $match: {
         iso_code: {
             $in: ['RU', 'USA']
@@ -158,7 +179,7 @@ db.observations.aggregate([{
 }, {
     $group: {
         _id: "$iso_code",
-        max_new_vaccinations: {$max: "$vaccination.new_vaccinations"}
+        max_new_vaccinations: {$max: "$new_vaccinations"}
     }
 }, {
     $project: {
@@ -172,7 +193,7 @@ db.observations.aggregate([{
 
 _Используется одна коллекция_
 ```
-db.observations.aggregate([{
+db.cases.aggregate([{
     $match: {
         iso_code: {
             $in: ['RU', 'USA']
@@ -185,7 +206,7 @@ db.observations.aggregate([{
 }, {
     $group: {
         _id: "$iso_code",
-        total_cases: {$sum: "$disease.new_cases"}
+        total_cases: {$sum: "$new_cases"}
     }
 }, {
     $project: {
@@ -199,7 +220,7 @@ db.observations.aggregate([{
 
 _Используется одна коллекция_
 ```
-db.observations.aggregate([{
+db.cases.aggregate([{
     $match: {
         iso_code: {
             $in: ['RU', 'USA']
@@ -213,7 +234,7 @@ db.observations.aggregate([{
     $group: {
         _id: "$date",
         sum_disease_new_cases: {
-            $sum: "$disease.new_cases"
+            $sum: "$new_cases"
         }
     }
 }, {
@@ -228,7 +249,7 @@ db.observations.aggregate([{
 
 _Используется две коллекции_
 ```
-db.observations.aggregate([{
+db.cases.aggregate([{
     $match: {
         date: {
             $gte: ISODate('2021-10-08'),
@@ -239,7 +260,7 @@ db.observations.aggregate([{
     $group: {
         _id: "$iso_code",
         total_cases: {
-            $sum: "$disease.new_cases"
+            $sum: "$new_cases"
         }
     }
 }, {
@@ -278,20 +299,20 @@ db.observations.aggregate([{
 ## Таблицы:
 ### Country таблица:
 
-| Поле               | Тип данных   | Описание                                                     |
-| ------------------ | ------------ | ------------------------------------------------------------ |
-| iso_code           | VarChar(8)   | ISO 3166-1 код страны                                        |
-| continent          | VarChar(30)  | Континент географического положения                          |
-| location           | VarChar(30)  | Географическое положение                                     |
-| population         | Integer      | Население в 2020                                             |
-| population_density | Double       | Плотность населения                                          |
-| median_age         | Double       | Средний возраст населения, прогноз ООН на 2020 год           |
-| aged_65_older      | Double       | Доля населения в возрасте 65 лет и старше, по данным за последний год |
-| aged_70_older      | Double       | Доля населения в возрасте 70 лет и старше в 2015 г.          |
+| Поле               | Тип данных  | Описание                                                     |
+| ------------------ | ----------- | ------------------------------------------------------------ |
+| iso_code           | VarChar(8)  | ISO 3166-1 код страны                                        |
+| continent          | VarChar(30) | Континент географического положения                          |
+| location           | VarChar(30) | Географическое положение                                     |
+| population         | Integer     | Население в 2020                                             |
+| population_density | Double      | Плотность населения                                          |
+| median_age         | Double      | Средний возраст населения, прогноз ООН на 2020 год           |
+| aged_65_older      | Double      | Доля населения в возрасте 65 лет и старше, по данным за последний год |
+| aged_70_older      | Double      | Доля населения в возрасте 70 лет и старше в 2015 г.          |
 
 ### Cases таблица:
 
-| Поле                           | Тип данных   | Описание                                                   |
+| Поле                           | Тип данных | Описание                                                     |
 | ------------------------------ | ---------- | ------------------------------------------------------------ |
 | iso_code                       | VarChar(8) | ISO 3166-1 код страны                                        |
 | date                           | DateTime   | Дата наблюдения                                              |
@@ -472,31 +493,38 @@ ON Country.iso_code=T.iso_code
 ]
 ```
 
-## Date observations коллекция
+## Cases коллекция
 
 ```
 [
   {
     "date": ISODate("2021-10-10"),
     "iso_code": "RU",
-    "disease": {
-      "total_cases": 41793484,
-      "new_cases": 154930,
-      "new_cases_smoothed": 151413.0,
-      "total_cases_per_million": 125537.974,
-      "new_cases_per_million": 465.374,
-      "new_cases_smoothed_per_million": 454.81
-    },
-    "vaccination": {
-      "people_vaccinated": 210700361,
-      "people_fully_vaccinated": 180086143,
-      "new_vaccinations": 743608.0,
-      "new_vaccinations_smoothed": 773763.0,
-      "total_vaccinations_per_hundred": 113.89,
-      "people_vaccinated_per_hundred": 62.65,
-      "people_fully_vaccinated_per_hundred": 53.55,
-      "new_vaccinations_smoothed_per_million": 2301.0
-    }
+    "total_cases": 41793484,
+    "new_cases": 154930,
+    "new_cases_smoothed": 151413.0,
+    "total_cases_per_million": 125537.974,
+    "new_cases_per_million": 465.374,
+    "new_cases_smoothed_per_million": 454.81
+  }
+]
+```
+
+## Vaccinations коллекция
+
+```
+[
+  {
+    "date": ISODate("2021-10-10"),
+    "iso_code": "RU",
+    "people_vaccinated": 210700361,
+    "people_fully_vaccinated": 180086143,
+    "new_vaccinations": 743608.0,
+    "new_vaccinations_smoothed": 773763.0,
+    "total_vaccinations_per_hundred": 113.89,
+    "people_vaccinated_per_hundred": 62.65,
+    "people_fully_vaccinated_per_hundred": 53.55,
+    "new_vaccinations_smoothed_per_million": 2301.0
   }
 ]
 ```
